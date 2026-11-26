@@ -139,7 +139,7 @@ export async function registerAgentTools(walk) {
 			execute: async ({ id } = {}, { signal } = {}) => {
 				const what = walk.describeWalk(id);
 				if (!what) return "There is no walk with that id. Use get_recent_walks to see ids.";
-				const answer = await approve(`An agent wants to delete your walk of ${what}.`, signal, { always: false });
+				const answer = await approve(`An assistant wants to delete your walk of ${what}.`, signal, { always: false });
 				if (!answer) return "The user did not allow the deletion. Do not retry unless they ask.";
 				return attempt(async () => `Deleted: ${json(await walk.deleteWalk(id))}. It can be restored for 30 days.`);
 			},
@@ -181,7 +181,7 @@ export async function registerAgentTools(walk) {
 				}
 				if (walk.getStartMode() === "ask") {
 					const verb = s.state === "paused" ? "resume" : "start";
-					const answer = await approve(`An agent wants to ${verb} the belt at ${kmh.toFixed(1)} km/h.`, signal);
+					const answer = await approve(`An assistant wants to ${verb} the belt at ${kmh.toFixed(1)} km/h.`, signal);
 					if (!answer) return "The user did not allow the start. Do not retry unless they ask.";
 					if (answer === "always") {
 						walk.setStartMode("auto");
