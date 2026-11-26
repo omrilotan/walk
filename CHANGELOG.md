@@ -15,7 +15,7 @@ Walk is a web app, so changes are listed by date, not version.
 
 - Import, in the menu, can now be reached and opened with the keyboard.
 - A backup file with text where a walk's numbers should be is now skipped as not a walk, instead of being imported.
-- Sign in, Connect your AI agent and the other windows close only on a click outside them, like the rest.
+- Sign in, Connect your AI assistant and the other windows close only on a click outside them, like the rest.
 - Text on green buttons and the toast, and the small grey labels and units, are darker for easier reading.
 - A screen reader no longer reads out the speed on every reading. The Close and theme buttons now have names it can read.
 - The home page serves its larger pictures as WebP where the browser supports it.
@@ -33,7 +33,7 @@ Walk is a web app, so changes are listed by date, not version.
 
 - About lists the keyboard shortcuts: Space to start or pause, ↑ and ↓ for speed, Esc to stop. The buttons say their key when you hover them.
 - Fixed: pressing Esc to close a window (About, the menu, sync) also stopped the belt. Shortcuts now wait until no window is open.
-- Fixed: an assistant in the browser could miss Walk's tools, because it looked for WebMCP under its older name. Walk now answers there too. An assistant that runs scripts in the page, such as Claude for Chrome, could find the tools but not read the list; `window.walkTools` now gives it the same tools as plain data, and the Connect your AI agent window says so.
+- Fixed: an assistant in the browser could miss Walk's tools, because it looked for WebMCP under its older name. Walk now answers there too. An assistant that runs scripts in the page, such as Claude for Chrome, could find the tools but not read the list; `window.walkTools` now gives it the same tools as plain data, and the Connect your AI assistant window says so.
 - A small "Tip me" button in About, for anyone who wants to buy a coffee. It's a plain link to Ko-fi; nothing is loaded from Ko-fi.
 
 ## 2026-11-11
@@ -49,7 +49,7 @@ Walk is a web app, so changes are listed by date, not version.
 
 ## 2026-11-05
 
-- Walk timer: set any number of minutes, or km, for this walk. When it's done, Walk chimes, or pauses the belt and chimes; you choose. The Time or Distance tile fills up as you go, and the timer shows what's left. It counts the walk's own totals, so pauses don't count. An AI agent in the browser can set it too.
+- Walk timer: set any number of minutes, or km, for this walk. When it's done, Walk chimes, or pauses the belt and chimes; you choose. The Time or Distance tile fills up as you go, and the timer shows what's left. It counts the walk's own totals, so pauses don't count. An AI assistant in the browser can set it too.
 - Import asks how: merge (recommended: adds new walks, updates older copies, deletes nothing) or replace all (deletes every walk here and in your account, then imports the file). Before you choose, it shows how many walks are new, newer in the file, or already here.
 - New logo: WALK, with the A drawn as a person walking. It's in the app's header, the About window and the home page, with a new app icon and a sharper favicon for small sizes. Android gets a home-screen icon that fits its round crop.
 - The home page's soft green glow now runs from the top of the window, with no visible edge.
@@ -67,7 +67,7 @@ Walk is a web app, so changes are listed by date, not version.
 - Reset my data: deletes all walks, here and in your account.
 - Privacy notice and terms. Sign-up asks for consent, the account stores only what sync needs, nothing is logged, and you can download your data. Fonts and icons are served by Walk itself. Security headers on every page.
 - Fixed: Start goes to your target speed instead of 1 km/h.
-- For AI agents: every public page in Markdown (ask with `Accept: text/markdown`, or add `index.md`), `llms.txt`, an MCP server card, an API catalog, and Content Signals in robots.txt.
+- For AI assistants: every public page in Markdown (ask with `Accept: text/markdown`, or add `index.md`), `llms.txt`, an MCP server card, an API catalog, and Content Signals in robots.txt.
 
 ## 2026-11-03
 

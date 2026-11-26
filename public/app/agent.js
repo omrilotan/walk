@@ -1,4 +1,4 @@
-// WebMCP tools: lets an AI agent in the browser read your walks and drive the pad.
+// WebMCP tools: lets an AI assistant in the browser read your walks and drive the pad.
 //
 // Registered only where the browser offers a model context (document.modelContext,
 // or navigator.modelContext in older previews). Elsewhere this module does nothing.
@@ -44,7 +44,7 @@ export async function registerAgentTools(walk) {
 
 	const panel = $("#agent");
 	panel.hidden = false;
-	// The setting itself is wired by the app (Connect your AI agent dialog).
+	// The setting itself is wired by the app (Connect your AI assistant dialog).
 	const mode = $("#agent-start");
 
 	const notConnected = () => "The pad is not connected. Ask the user to press Connect in Walk.";

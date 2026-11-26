@@ -976,7 +976,7 @@ function wireAccount() {
 
 const mcpAddress = () => account()?.mcp ?? `${location.origin}/mcp`;
 
-/** How to connect an AI agent: remote MCP (needs sync) or WebMCP (this browser). */
+/** How to connect an AI assistant: remote MCP (needs sync) or WebMCP (this browser). */
 function openAgent() {
 	const address = mcpAddress();
 	$("#agent-mcp").textContent = address.replace(/^https?:\/\//, "");

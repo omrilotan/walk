@@ -10,7 +10,7 @@ Every page below is also available as Markdown: ask with `Accept: text/markdown`
 - [Privacy notice](https://walk.omrilotan.com/privacy/index.md): what an account stores, why, for how long, and the user's rights
 - [Terms](https://walk.omrilotan.com/terms/index.md)
 
-## For AI agents
+## For AI assistants
 
 - [Remote MCP server](https://walk.omrilotan.com/mcp): read the user's synced walks, goal progress, streaks and records; if allowed, set the daily goal, and add, correct and delete walks (a deleted walk can be restored in Walk for 30 days). Streamable HTTP with OAuth: the user signs in to Walk and approves. Needs cloud sync turned on in Walk. Cannot run the pad.
 - [MCP server card](https://walk.omrilotan.com/.well-known/mcp/server-card.json): the server's tools and how to connect

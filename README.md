@@ -29,7 +29,7 @@
 	</tr>
 	<tr>
 		<td valign="top">☁️ <b>Optional cloud sync</b><br />Your walks in every browser you use.</td>
-		<td valign="top">🤖 <b>Connect your AI agent</b><br />Claude, ChatGPT and others follow your walks.</td>
+		<td valign="top">🤖 <b>Connect your AI assistant</b><br />Claude, ChatGPT and others follow your walks.</td>
 		<td valign="top">💚 <b>Free and open source</b><br />No ads, no subscription.</td>
 	</tr>
 </table>
@@ -78,12 +78,12 @@ A walk added or changed by hand says so in the list. It counts in every total; p
 | **Walks**             | In your browser                            | Totals also in the EU, on Cloudflare                |
 | **Per-second data**   | In your browser                            | Stays in your browser                               |
 | **Across browsers**   | Export backup, then Import                 | Automatic                                           |
-| **AI agents**         | In the same browser (WebMCP)               | From anywhere (remote MCP)                          |
+| **AI assistants**    | In the same browser (WebMCP)               | From anywhere (remote MCP)                          |
 | **Delete everything** | Reset my data                              | Delete account (or download it all first)           |
 
 No analytics, no tracking, no ads, no request logs, and no third-party requests: even the fonts and icons are served by Walk. Sign in from the menu, under **Sync and assistants**; it happens on the same page, so the pad stays connected. Details in the [privacy notice](https://walk.omrilotan.com/privacy/).
 
-## Connect your AI agent
+## Connect your AI assistant
 
 > [!TIP]
 > **Recommended:** turn on cloud sync and connect your assistant through remote MCP. It follows your walks from anywhere, with no Walk tab open.
@@ -150,7 +150,7 @@ You always press Connect yourself; an assistant can't pair the pad.
 
 If your assistant says it can't find Walk's tools, tell it to use `window.walkTools`: `walkTools.tools` lists them and `await walkTools.run(name, input)` runs one. That is the same set of tools as plain data, for an assistant that works by running scripts in the page, such as Claude for Chrome. The tools themselves are on `document.modelContext` (`getTools()`, `executeTool(tool, input)`), and Walk also answers under the older name, `navigator.modelContext`.
 
-![A six-panel stick-figure comic of a walk with an AI agent. 10:40: "Walk me while I clear email. Easy pace." The laptop asks "Start at 3.0 km/h?" Walk asks first: the screen reads "An agent wants to start the belt at 3.0 km/h" and the walker taps Allow. 11:00: the phone rings, "Pause for the call." "Paused." 12:32: the laptop asks "400 m to your goal. Eight more minutes?" and the walker answers "Keep going." 12:40: arms up, "Stop." "Stopped. 5.0 km, saved." Friday, coffee in hand: the laptop asks "Your goal was hit every day this week. Raise it to 6?" and the walker answers "Nope."](public/images/agent-comic.jpg)
+![A six-panel stick-figure comic of a walk with an AI assistant. 10:40: "Walk me while I clear email. Easy pace." The laptop asks "Start at 3.0 km/h?" Walk asks first: the screen reads "An agent wants to start the belt at 3.0 km/h" and the walker taps Allow. 11:00: the phone rings, "Pause for the call." "Paused." 12:32: the laptop asks "400 m to your goal. Eight more minutes?" and the walker answers "Keep going." 12:40: arms up, "Stop." "Stopped. 5.0 km, saved." Friday, coffee in hand: the laptop asks "Your goal was hit every day this week. Raise it to 6?" and the walker answers "Nope."](public/images/agent-comic.jpg)
 
 <details>
 <summary>Read the comic as text</summary>
