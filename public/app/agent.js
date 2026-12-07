@@ -326,30 +326,35 @@ export async function registerAgentTools(walk) {
 }
 
 /**
- * The sentences of the "For AI assistants" note, around the tool names. Some
- * browser agents only read the page (text, accessibility tree, screenshots, a
- * script runner) and never get WebMCP tools as tools, so the page says they
- * are there. Describes, does not instruct. The confirmation rules are the ones
- * the tools above apply.
+ * The "For AI assistants" note. Some browser agents only read the page (text,
+ * accessibility tree, screenshots, a script runner) and never get WebMCP
+ * tools as tools, so the page says they are there. It describes what the
+ * tools do rather than naming them all: getTools() lists them. Describes,
+ * does not instruct. Code parts are what a script calls; the confirmation
+ * rule is the one the tools above apply.
  */
-export const NOTE = {
-	before: "For AI assistants: this page offers WebMCP tools on document.modelContext (also navigator.modelContext): ",
-	after:
-		". Tools that read return data right away. Deleting a walk always asks the user on screen first, and starting the belt asks unless the user has chosen to allow it. From a script, await document.modelContext.getTools() lists them and executeTool(tool, input) runs one, given a tool from that list; window.walkTools.run(name, input) does the same and returns plain text.",
-};
+export const NOTE = [
+	"For AI assistants: this page offers WebMCP tools on ",
+	{ code: "document.modelContext" },
+	" to read status and walk history; add, edit, delete or restore walks; start, pause or stop the belt; and set speed, goal and timer. List: ",
+	{ code: "await document.modelContext.getTools()" },
+	". Run: ",
+	{ code: "await window.walkTools.run(name, input)" },
+	". Deleting a walk, or starting the belt unless allowed, asks the user on screen first.",
+];
 
-/** Fills the note with the tool names, each as code; hides it when there are none. */
+/** Fills the note; hides it when no tool is registered, as there is then nothing to offer. */
 export function showNote(names, note = $("#agent-note")) {
 	if (!note) return;
 	const doc = note.ownerDocument;
-	note.replaceChildren(doc.createTextNode(NOTE.before));
-	names.forEach((name, index) => {
-		if (index) note.append(doc.createTextNode(", "));
-		const code = doc.createElement("code");
-		code.textContent = name;
-		note.append(code);
-	});
-	note.append(doc.createTextNode(NOTE.after));
+	note.replaceChildren(
+		...NOTE.map((part) => {
+			if (typeof part === "string") return doc.createTextNode(part);
+			const code = doc.createElement("code");
+			code.textContent = part.code;
+			return code;
+		}),
+	);
 	note.hidden = names.length === 0;
 }
 

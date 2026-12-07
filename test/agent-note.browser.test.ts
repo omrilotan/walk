@@ -7,6 +7,10 @@ import { extname, join, normalize } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser } from "playwright-core";
+// @ts-ignore: plain browser module, no types
+import { NOTE } from "../public/app/agent.js";
+
+const FULL: string = NOTE.map((part: string | { code: string }) => (typeof part === "string" ? part : part.code)).join("");
 
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const TYPES: Record<string, string> = {
@@ -88,17 +92,26 @@ for (const { name, viewport } of [
 				inMain: element.closest("main") === document.querySelector("main"),
 				hiddenBy,
 				size: box.width > 0 && box.height > 0,
-				names: [...element.querySelectorAll("code")].map((code) => code.textContent),
-				registered: (window as unknown as { registeredToolNames: string[] }).registeredToolNames,
+				// Nothing cut off: the note, and every part of it, within its box and the screen.
+				overflows: element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1,
+				cut: [...element.querySelectorAll("code")]
+					.filter((part) =>
+						[...part.getClientRects()].some((line) => line.left < box.left - 1 || line.right > box.right + 1 || line.right > innerWidth),
+					)
+					.map((part) => part.textContent),
+				ellipsis: style.textOverflow === "ellipsis" || style.webkitLineClamp !== "none",
+				body: document.body.innerText,
 				text: element.textContent,
 			};
 		});
 		assert.equal(found.inMain, true);
 		assert.deepEqual(found.hiddenBy, []);
 		assert.equal(found.size, true);
-		assert.ok(found.registered.length > 10);
-		assert.deepEqual(found.names, found.registered);
-		assert.match(found.text ?? "", /^For AI assistants: /);
+		assert.equal(found.text, FULL);
+		assert.equal(found.overflows, false);
+		assert.deepEqual(found.cut, []);
+		assert.equal(found.ellipsis, false);
+		assert.ok(found.body.includes(FULL));
 		// Readers that take <main>'s text get it too.
 		assert.ok((await page.locator("main").innerText()).includes("For AI assistants:"));
 		// So does the accessibility tree.
@@ -120,13 +133,13 @@ for (const { name, viewport } of [
 				first: main?.firstElementChild === element,
 				hiddenBy,
 				clipped: style.position === "absolute" && style.clipPath !== "none",
-				names: [...element.querySelectorAll("code")].map((code) => code.textContent),
+				text: element.textContent,
 			};
 		});
 		assert.equal(top.first, true);
 		assert.deepEqual(top.hiddenBy, []);
 		assert.equal(top.clipped, true);
-		assert.deepEqual(top.names, found.registered);
+		assert.equal(top.text, FULL);
 		const text = await page.locator("main").innerText();
 		// A reader taking <main>'s text meets it first, and the visible note again at the end.
 		assert.match(text, /^\s*For AI assistants:/);
