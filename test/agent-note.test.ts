@@ -46,30 +46,40 @@ function page() {
 		createElement: (tag: string) => element(tag),
 	};
 	Object.assign(globalThis, { document: doc, window: {} });
-	return { context, registered, listeners, note: () => doc.querySelector("#agent-note") };
+	return {
+		context,
+		registered,
+		listeners,
+		note: () => doc.querySelector("#agent-note"),
+		top: () => doc.querySelector("#agent-note-top"),
+	};
 }
 
 const names = (note: { children: Node[] }) => note.children.filter((child) => child.tag === "code").map((child) => child.text);
 
 test("the note names exactly the tools Walk registered", async () => {
-	const { registered, note } = page();
+	const { registered, note, top } = page();
 	assert.equal(await registerAgentTools({}), true);
 	assert.ok(registered.length > 10);
 	assert.deepEqual(names(note()), registered);
+	assert.deepEqual(names(top()), registered);
+	assert.equal(top().hidden, false);
 	assert.equal(note().hidden, false);
 	assert.ok(note().text.startsWith(NOTE.before));
 	assert.ok(note().text.endsWith(NOTE.after));
 });
 
 test("the note follows the tools when they change", async () => {
-	const { registered, listeners, note } = page();
+	const { registered, listeners, note, top } = page();
 	await registerAgentTools({});
 	registered.splice(0, registered.length, "get_status");
 	await listeners.toolchange();
 	assert.deepEqual(names(note()), ["get_status"]);
+	assert.deepEqual(names(top()), ["get_status"]);
 	registered.length = 0;
 	await listeners.toolchange();
 	assert.equal(note().hidden, true);
+	assert.equal(top().hidden, true);
 });
 
 test("llms.txt lists the same WebMCP tools", async () => {
@@ -80,4 +90,16 @@ test("llms.txt lists the same WebMCP tools", async () => {
 	const { registered } = page();
 	await registerAgentTools({});
 	assert.deepEqual(listed, registered);
+});
+
+test("the app's JSON-LD names the same WebMCP tools", async () => {
+	const { readFile } = await import("node:fs/promises");
+	const html = await readFile(new URL("../public/app/index.html", import.meta.url), "utf8");
+	const data = JSON.parse(html.split('<script type="application/ld+json">')[1].split("</script>")[0]);
+	const feature = data.featureList.find((line: string) => line.startsWith("WebMCP tools"));
+	const listed = feature.split(": ")[1].split(". ")[0].split(", ");
+	const { registered } = page();
+	await registerAgentTools({});
+	assert.deepEqual(listed, registered);
+	assert.match(feature, /window\.walkTools\.run\(name, input\)/);
 });

@@ -103,6 +103,34 @@ for (const { name, viewport } of [
 		assert.ok((await page.locator("main").innerText()).includes("For AI assistants:"));
 		// So does the accessibility tree.
 		assert.match(await page.locator("main").ariaSnapshot(), /For AI assistants:/);
+
+		// The same words first in <main>: not drawn, but left to readers.
+		const top = await page.locator("#agent-note-top").evaluate((element) => {
+			const hiddenBy: string[] = [];
+			for (let node: Element | null = element; node; node = node.parentElement) {
+				const style = getComputedStyle(node);
+				if (style.display === "none") hiddenBy.push(`${node.tagName} display:none`);
+				if (node.getAttribute("aria-hidden") === "true") hiddenBy.push(`${node.tagName} aria-hidden`);
+				if (node.hasAttribute("inert")) hiddenBy.push(`${node.tagName} inert`);
+			}
+			const style = getComputedStyle(element);
+			if (style.visibility !== "visible") hiddenBy.push(`visibility:${style.visibility}`);
+			const main = document.querySelector("main");
+			return {
+				first: main?.firstElementChild === element,
+				hiddenBy,
+				clipped: style.position === "absolute" && style.clipPath !== "none",
+				names: [...element.querySelectorAll("code")].map((code) => code.textContent),
+			};
+		});
+		assert.equal(top.first, true);
+		assert.deepEqual(top.hiddenBy, []);
+		assert.equal(top.clipped, true);
+		assert.deepEqual(top.names, found.registered);
+		const text = await page.locator("main").innerText();
+		// A reader taking <main>'s text meets it first, and the visible note again at the end.
+		assert.match(text, /^\s*For AI assistants:/);
+		assert.equal(text.split("For AI assistants:").length - 1, 2);
 		await page.close();
 	});
 }
@@ -112,5 +140,6 @@ test("without WebMCP there is nothing to announce", { skip: noChrome }, async ()
 	await page.goto(`${origin}/app/`);
 	await page.waitForLoadState("networkidle");
 	assert.equal(await page.locator("#agent-note").isHidden(), true);
+	assert.equal(await page.locator("#agent-note-top").getAttribute("hidden"), "");
 	await page.close();
 });

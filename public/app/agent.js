@@ -5,8 +5,9 @@
 // The tools are also reachable under the old name, navigator.modelContext, for
 // agents that still look there (aliasLegacy), and as plain data on
 // window.walkTools for agents that run scripts in the page (plainSurface).
-// A visible note at the bottom of <main> names them, for agents that only read
-// the page and never get WebMCP tools as tools (showNote).
+// A visible note at the bottom of <main>, and the same words first in <main>
+// for screen and page readers only, name them, for agents that only read the
+// page and never get WebMCP tools as tools (showNote).
 //
 // Safety:
 // - Pause and stop always run right away.
@@ -308,10 +309,14 @@ export async function registerAgentTools(walk) {
 		tools.filter((tool) => registered.includes(tool.name)),
 	);
 	// For an agent that reads the page but cannot call WebMCP tools itself.
-	showNote(registered);
+	const notes = (names) => {
+		showNote(names, $("#agent-note"));
+		showNote(names, $("#agent-note-top"));
+	};
+	notes(registered);
 	context.addEventListener?.("toolchange", async () => {
 		const listed = await context.getTools?.().catch(() => null);
-		showNote(listed ? listed.map((tool) => tool.name) : registered);
+		notes(listed ? listed.map((tool) => tool.name) : registered);
 	});
 	// For an agent that reads the console to find its way in.
 	console.info(

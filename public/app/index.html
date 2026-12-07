@@ -63,6 +63,7 @@
 					"JSON and CSV export and import",
 					"Optional sync between browsers",
 					"AI assistants via WebMCP and remote MCP",
+					"WebMCP tools on document.modelContext (also navigator.modelContext) at /app/: get_status, get_summary, get_recent_walks, add_walk, edit_walk, delete_walk, get_deleted_walks, restore_walk, start_walk, set_speed, pause_walk, stop_walk, set_goal, set_timer. From a script, window.walkTools.tools lists them and await window.walkTools.run(name, input) runs one and returns plain text",
 					"Light and dark themes"
 				],
 				"author": { "@type": "Person", "name": "Omri Lotan", "url": "https://omrilotan.com/" }
@@ -102,6 +103,8 @@
 		</p>
 
 		<main>
+			<!-- The note for AI assistants again, first in <main> for readers that stop early; on screen it is the one above the footer. agent.js fills both. -->
+			<p id="agent-note-top" class="sr-only" hidden></p>
 			<section class="intro">
 				<p id="greeting" class="muted"></p>
 				<h1 id="headline">Ready when you are.</h1>

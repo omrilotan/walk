@@ -6,6 +6,7 @@ Walk is a web app, so changes are listed by date, not version.
 
 - A short note at the bottom of the app names the tools an AI assistant in the browser can use, and how to call them. It shows only where the browser offers them. Some assistants only read the page and missed the tools before.
 - llms.txt lists each of these tools with one line on what it does.
+- The same note is also the first thing in the page for screen readers and assistants that read the page, without showing twice on screen. The page's search-engine description names the tools as well.
 
 ## 2026-11-20
 
