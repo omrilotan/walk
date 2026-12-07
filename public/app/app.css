@@ -1775,6 +1775,13 @@ a.tip:focus-visible {
 	}
 }
 
+/* ---------------------------------------------------------------- note for AI assistants */
+
+.agent-note code {
+	font-size: 11px;
+	overflow-wrap: anywhere;
+}
+
 /* ---------------------------------------------------------------- footer */
 
 .foot {

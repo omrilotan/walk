@@ -2,6 +2,11 @@
 
 Walk is a web app, so changes are listed by date, not version.
 
+## 2026-12-07
+
+- A short note at the bottom of the app names the tools an AI assistant in the browser can use, and how to call them. It shows only where the browser offers them. Some assistants only read the page and missed the tools before.
+- llms.txt lists each of these tools with one line on what it does.
+
 ## 2026-11-20
 
 - The walk timer counts either way now. From now: 10 more minutes, or half a km more, from the moment you set it. In total: the walk as a whole reaches 30 minutes, or 3.5 km, however much is already walked. So at 3.4 km you can ask for a chime at 3.5. Before a walk starts the two are the same.

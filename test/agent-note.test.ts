@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+// @ts-ignore: plain browser module, no types
+import { NOTE, registerAgentTools } from "../public/app/agent.js";
+
+// Just enough of a DOM for agent.js: elements that hold text and children.
+type Node = { text: string; tag?: string; children: Node[] };
+function element(tag = "p") {
+	const self = {
+		tag,
+		hidden: true,
+		value: "",
+		children: [] as Node[],
+		textContent: "",
+		ownerDocument: undefined as unknown,
+		replaceChildren(...nodes: Node[]) {
+			self.children = nodes;
+		},
+		append(...nodes: Node[]) {
+			self.children.push(...nodes);
+		},
+		get text() {
+			return self.textContent || self.children.map((child) => child.text).join("");
+		},
+	};
+	return self;
+}
+
+function page() {
+	const listeners: Record<string, () => unknown> = {};
+	const registered: string[] = [];
+	const context = {
+		registerTool: async ({ name }: { name: string }) => {
+			registered.push(name);
+		},
+		getTools: async () => registered.map((name) => ({ name })),
+		addEventListener: (type: string, listener: () => unknown) => {
+			listeners[type] = listener;
+		},
+	};
+	const elements: Record<string, ReturnType<typeof element>> = {};
+	const doc = {
+		modelContext: context,
+		querySelector: (selector: string) => (elements[selector] ??= Object.assign(element(), { ownerDocument: doc })),
+		createTextNode: (text: string) => ({ text, children: [] }),
+		createElement: (tag: string) => element(tag),
+	};
+	Object.assign(globalThis, { document: doc, window: {} });
+	return { context, registered, listeners, note: () => doc.querySelector("#agent-note") };
+}
+
+const names = (note: { children: Node[] }) => note.children.filter((child) => child.tag === "code").map((child) => child.text);
+
+test("the note names exactly the tools Walk registered", async () => {
+	const { registered, note } = page();
+	assert.equal(await registerAgentTools({}), true);
+	assert.ok(registered.length > 10);
+	assert.deepEqual(names(note()), registered);
+	assert.equal(note().hidden, false);
+	assert.ok(note().text.startsWith(NOTE.before));
+	assert.ok(note().text.endsWith(NOTE.after));
+});
+
+test("the note follows the tools when they change", async () => {
+	const { registered, listeners, note } = page();
+	await registerAgentTools({});
+	registered.splice(0, registered.length, "get_status");
+	await listeners.toolchange();
+	assert.deepEqual(names(note()), ["get_status"]);
+	registered.length = 0;
+	await listeners.toolchange();
+	assert.equal(note().hidden, true);
+});
+
+test("llms.txt lists the same WebMCP tools", async () => {
+	const { readFile } = await import("node:fs/promises");
+	const text = await readFile(new URL("../public/llms.txt", import.meta.url), "utf8");
+	const section = text.split("### WebMCP tools on /app/")[1].split("\n## ")[0];
+	const listed = [...section.matchAll(/^- (\w+):/gm)].map((match) => match[1]);
+	const { registered } = page();
+	await registerAgentTools({});
+	assert.deepEqual(listed, registered);
+});

@@ -16,6 +16,23 @@ Every page below is also available as Markdown: ask with `Accept: text/markdown`
 - [MCP server card](https://walk.omrilotan.com/.well-known/mcp/server-card.json): the server's tools and how to connect
 - [WebMCP](https://walk.omrilotan.com/app/): with the app open in Chrome, an in-browser assistant can read walks, run the pad, and add, correct, delete and restore walks; the user approves each start of the belt and each deletion. The tools are on `document.modelContext` (also reachable as `navigator.modelContext`): list them with `getTools()`, run one with `executeTool(tool, input)`. An agent that runs scripts in the page should use `window.walkTools` instead, which gives plain data: `walkTools.tools` is the list, `await walkTools.run(name, input)` runs one and returns a string. The objects `getTools()` returns hold the window and cannot be serialized
 
+### WebMCP tools on /app/
+
+- get_status: pad and walk state, current and target speed, the walk's totals and timer
+- get_summary: today, the goal, this week, streak, lifetime totals and records
+- get_recent_walks: the latest walks, newest first, with their ids
+- add_walk: adds a walk the pad missed; marked as added by an assistant
+- edit_walk: corrects a walk's start, minutes, distance, steps or calories
+- delete_walk: deletes a walk; asks the user on screen every time
+- get_deleted_walks: deleted walks that can still be restored
+- restore_walk: brings a deleted walk back
+- start_walk: starts or resumes the belt; asks the user unless they chose to allow it
+- set_speed: sets the target speed, at most 1 km/h per call while walking
+- pause_walk: pauses the belt right away
+- stop_walk: stops the belt and saves the walk
+- set_goal: sets the daily distance goal
+- set_timer: chimes, or pauses the belt, after some minutes or km
+
 ## Optional
 
 - [Source code](https://github.com/omrilotan/walk): public domain (The Unlicense)

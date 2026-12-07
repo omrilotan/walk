@@ -5,6 +5,8 @@
 // The tools are also reachable under the old name, navigator.modelContext, for
 // agents that still look there (aliasLegacy), and as plain data on
 // window.walkTools for agents that run scripts in the page (plainSurface).
+// A visible note at the bottom of <main> names them, for agents that only read
+// the page and never get WebMCP tools as tools (showNote).
 //
 // Safety:
 // - Pause and stop always run right away.
@@ -305,11 +307,45 @@ export async function registerAgentTools(walk) {
 		context,
 		tools.filter((tool) => registered.includes(tool.name)),
 	);
+	// For an agent that reads the page but cannot call WebMCP tools itself.
+	showNote(registered);
+	context.addEventListener?.("toolchange", async () => {
+		const listed = await context.getTools?.().catch(() => null);
+		showNote(listed ? listed.map((tool) => tool.name) : registered);
+	});
 	// For an agent that reads the console to find its way in.
 	console.info(
 		`Walk: ${registered.length} WebMCP tools on document.modelContext (${registered.join(", ")}). From a script, read window.walkTools.tools and run one with await window.walkTools.run(name, input): both give plain data. getTools() returns objects that hold the window and cannot be serialized.`,
 	);
 	return true;
+}
+
+/**
+ * The sentences of the "For AI assistants" note, around the tool names. Some
+ * browser agents only read the page (text, accessibility tree, screenshots, a
+ * script runner) and never get WebMCP tools as tools, so the page says they
+ * are there. Describes, does not instruct. The confirmation rules are the ones
+ * the tools above apply.
+ */
+export const NOTE = {
+	before: "For AI assistants: this page offers WebMCP tools on document.modelContext (also navigator.modelContext): ",
+	after:
+		". Tools that read return data right away. Deleting a walk always asks the user on screen first, and starting the belt asks unless the user has chosen to allow it. From a script, await document.modelContext.getTools() lists them and executeTool(tool, input) runs one, given a tool from that list; window.walkTools.run(name, input) does the same and returns plain text.",
+};
+
+/** Fills the note with the tool names, each as code; hides it when there are none. */
+export function showNote(names, note = $("#agent-note")) {
+	if (!note) return;
+	const doc = note.ownerDocument;
+	note.replaceChildren(doc.createTextNode(NOTE.before));
+	names.forEach((name, index) => {
+		if (index) note.append(doc.createTextNode(", "));
+		const code = doc.createElement("code");
+		code.textContent = name;
+		note.append(code);
+	});
+	note.append(doc.createTextNode(NOTE.after));
+	note.hidden = names.length === 0;
 }
 
 /** When a walk started, from "YYYY-MM-DDTHH:MM" in the user's own time, in ms; null if it isn't one. */
