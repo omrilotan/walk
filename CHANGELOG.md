@@ -2,6 +2,10 @@
 
 Walk is a web app, so changes are listed by date, not version.
 
+## 2026-12-08
+
+- The note for AI assistants at the bottom of the app is down to one line: the tools are there, how to list them and how to run one. What each tool does, and which ones ask you first, the tools themselves tell the assistant.
+
 ## 2026-12-07
 
 - A short note at the bottom of the app says what an AI assistant in the browser can do with Walk's tools, and how to list and run them. It shows only where the browser offers them. Some assistants only read the page and missed the tools before.

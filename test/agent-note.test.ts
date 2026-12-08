@@ -72,7 +72,6 @@ test("the note's calls are the ones Walk offers", async () => {
 	const { context, registered, note } = page();
 	await registerAgentTools({});
 	assert.deepEqual(code(note()), [
-		"document.modelContext",
 		"await document.modelContext.getTools()",
 		"await window.walkTools.run(name, input)",
 	]);
@@ -82,32 +81,6 @@ test("the note's calls are the ones Walk offers", async () => {
 	// walkTools.run(name, input) runs one and answers with text.
 	const { walkTools } = (globalThis as unknown as { window: { walkTools: { run: (name: string, input: object) => Promise<unknown> } } }).window;
 	assert.equal(await walkTools.run("set_goal", { km: 100 }), "The goal must be between 0.5 and 50 km.");
-});
-
-test("the note's summary covers every tool", async () => {
-	// What each tool does, in the note's own words. A new tool fails here until the note says what it does.
-	const said: Record<string, string> = {
-		get_status: "read status",
-		get_summary: "walk history",
-		get_recent_walks: "walk history",
-		add_walk: "add",
-		edit_walk: "edit",
-		delete_walk: "delete",
-		get_deleted_walks: "restore walks",
-		restore_walk: "restore walks",
-		start_walk: "start",
-		set_speed: "set speed",
-		pause_walk: "pause",
-		stop_walk: "stop the belt",
-		set_goal: "goal",
-		set_timer: "timer",
-	};
-	const { registered } = page();
-	await registerAgentTools({});
-	assert.deepEqual(registered.filter((name) => !(name in said)), []);
-	for (const name of registered) assert.ok(full.includes(said[name]), `${name}: "${said[name]}"`);
-	// And the confirmation rule the tools apply.
-	assert.match(full, /Deleting a walk, or starting the belt unless allowed, asks the user on screen first\./);
 });
 
 test("the note goes when the tools do", async () => {

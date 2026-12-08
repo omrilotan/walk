@@ -328,19 +328,16 @@ export async function registerAgentTools(walk) {
 /**
  * The "For AI assistants" note. Some browser agents only read the page (text,
  * accessibility tree, screenshots, a script runner) and never get WebMCP
- * tools as tools, so the page says they are there. It describes what the
- * tools do rather than naming them all: getTools() lists them. Describes,
- * does not instruct. Code parts are what a script calls; the confirmation
- * rule is the one the tools above apply.
+ * tools as tools, so the page says they are there and how to reach them.
+ * What each tool does, and which ones ask the user first, the tools' own
+ * descriptions say (getTools()). Describes, does not instruct.
  */
 export const NOTE = [
-	"For AI assistants: this page offers WebMCP tools on ",
-	{ code: "document.modelContext" },
-	" to read status and walk history; add, edit, delete or restore walks; start, pause or stop the belt; and set speed, goal and timer. List: ",
+	"For AI assistants: this page offers WebMCP tools. List: ",
 	{ code: "await document.modelContext.getTools()" },
 	". Run: ",
 	{ code: "await window.walkTools.run(name, input)" },
-	". Deleting a walk, or starting the belt unless allowed, asks the user on screen first.",
+	".",
 ];
 
 /** Fills the note; hides it when no tool is registered, as there is then nothing to offer. */
