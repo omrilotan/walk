@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 // @ts-ignore: plain browser module, no types
-import { crossed, describe, describeTarget, left, normalize, progress, stepped, target } from "../public/app/timer.js";
+import { crossed, describe, describeEta, describeTarget, eta, left, normalize, progress, stepped, target } from "../public/app/timer.js";
 
 test("normalize keeps what's valid and fixes the rest", () => {
 	assert.deepEqual(normalize({}), { kind: "off", minutes: 30, km: 2, from: "now", end: "chime" });
@@ -99,4 +99,25 @@ test("in total, + skips ahead of what's already walked", () => {
 	assert.equal(stepped(normalize({ kind: "distance", km: 5, from: "start" }), 1, walked), 5.5, "already ahead");
 	assert.equal(stepped(normalize({ kind: "distance", km: 2, from: "now" }), 1, walked), 2.5, "from now counts no walked km");
 	assert.equal(stepped(normalize({ kind: "distance", km: 2, from: "start" }), 1, null), 2.5, "not walking");
+});
+
+test("a distance timer says how long is left at the belt's speed", () => {
+	const timer = normalize({ kind: "distance", km: 2, from: "start" });
+	assert.equal(eta(timer, { seconds: 1700, distance: 1.65 }, null, 3.5), 360);
+	assert.equal(eta(timer, { seconds: 1700, distance: 1.65 }, null, 0), null, "belt is still");
+	assert.equal(eta(timer, { seconds: 2100, distance: 2 }, null, 3.5), null, "done");
+	assert.equal(eta(normalize({ kind: "time", minutes: 30 }), { seconds: 60, distance: 0.1 }, null, 3.5), null, "a time timer counts time already");
+	assert.equal(eta(normalize({}), { seconds: 60, distance: 0.1 }, null, 3.5), null, "off");
+
+	const fromNow = normalize({ kind: "distance", km: 0.5, from: "now" });
+	assert.equal(eta(fromNow, { seconds: 1260, distance: 3.25 }, { seconds: 1200, distance: 3 }, 3), 300);
+});
+
+test("the time left is said in whole minutes", () => {
+	assert.equal(describeEta(360), "about 6 min");
+	assert.equal(describeEta(389), "about 6 min");
+	assert.equal(describeEta(391), "about 7 min");
+	assert.equal(describeEta(89), "about 1 min");
+	assert.equal(describeEta(20), "under 1 min");
+	assert.equal(describeEta(3900), "about 1h 5m");
 });

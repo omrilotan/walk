@@ -2,6 +2,10 @@
 
 Walk is a web app, so changes are listed by date, not version.
 
+## 2026-12-18
+
+- A distance timer also says about how long is left at the belt's speed: "0.38 km left · about 7 min". It shows while the belt moves.
+
 ## 2026-12-08
 
 - The note for AI assistants at the bottom of the app is down to one line: the tools are there, how to list them and how to run one. What each tool does, and which ones ask you first, the tools themselves tell the assistant.

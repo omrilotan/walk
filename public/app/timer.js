@@ -11,7 +11,7 @@
 // setTimeout: browsers slow timers in background tabs, while Bluetooth
 // updates keep coming.
 
-import { clock } from "./format.js";
+import { clock, minutes } from "./format.js";
 
 export const KINDS = {
 	time: { unit: "min", step: 5, min: 1, max: 600, initial: 30 },
@@ -68,6 +68,24 @@ export const target = (timer, base) => round(origin(timer, base) + goal(timer), 
 
 /** What's left to walk: seconds, or km. Never below zero. */
 export const left = (timer, totals, base) => Math.max(0, target(timer, base) - done(timer, totals));
+
+/**
+ * Seconds until a distance timer ends if the belt keeps this speed (km/h).
+ * Null when there's nothing to say: no distance timer, the target is
+ * reached, or the belt is still. A time timer counts time already.
+ */
+export function eta(timer, totals, base, speed) {
+	if (timer.kind !== "distance" || !(speed > 0)) return null;
+	const km = left(timer, totals, base);
+	return km > 0 ? Math.round((km / speed) * 3600) : null;
+}
+
+/** "about 6 min", "about 1h 5m", "under 1 min": whole minutes, so it doesn't flicker. */
+export function describeEta(seconds) {
+	if (seconds < 30) return "under 1 min";
+	if (seconds >= 3570) return `about ${minutes(seconds)}`;
+	return `about ${Math.round(seconds / 60)} min`;
+}
 
 /** 0 to 1, or null when the timer is off. */
 export function progress(timer, totals, base) {

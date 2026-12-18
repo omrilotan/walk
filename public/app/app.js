@@ -24,8 +24,10 @@ import {
 	chime,
 	crossed,
 	describe,
+	describeEta,
 	describeTarget,
 	done,
+	eta,
 	left,
 	normalize,
 	primeChime,
@@ -336,7 +338,14 @@ function renderTimerProgress(totals) {
 		return;
 	}
 	box.dataset.state = "running";
-	leftEl.textContent = timer.kind === "time" ? `${clock(Math.ceil(remaining))} left` : `${remaining.toFixed(2)} km left`;
+	if (timer.kind === "time") {
+		leftEl.textContent = `${clock(Math.ceil(remaining))} left`;
+		return;
+	}
+	// The belt's target, not its reading: the reading climbs for a few seconds after a start.
+	const speed = isMoving() ? ui.status?.target || ui.status?.speed : 0;
+	const seconds = eta(timer, totals, base, speed);
+	leftEl.textContent = `${remaining.toFixed(2)} km left${seconds === null ? "" : ` · ${describeEta(seconds)}`}`;
 }
 
 /** On every status: did this update take the walk past the timer's target? */
